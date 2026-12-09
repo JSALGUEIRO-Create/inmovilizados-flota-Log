@@ -1876,7 +1876,7 @@ window.gxD=i=>{const s=DR[i];if(!s)return;LASTD=i;modal('🔎 '+esc(s.t),(s.pare
 const h4=x=>`<h4 style="margin:16px 0 6px">${x}</h4>`;
 /* ---------- listado de líneas (con OT) ---------- */
 const LST={},LGET={};
-function lnMiss(){const g=GX&&GX.g,lp=new Set((g&&g.lp)||[]);return per().filter(p=>!lp.has(p))}
+function lnMiss(){const g=GX&&GX.g,lp=new Set((g&&g.lp)||[]);return per().filter(p=>!lp.has(p))}window.lnMiss=lnMiss;
 function lnBlock(key,get){LGET[key]=get;const st=LST[key]||(LST[key]={pg:0,q:'',so:'m'});return `<div id="gxln_${key}">${lnRender(key)}</div>`}
 function lnRows(key){const st=LST[key],all=(LGET[key]||(()=>[]))(),q=st.q.trim().toLowerCase();let L=q?all.filter(r=>(r.ot+' '+r.u+' '+r.pv+' '+r.c+' '+r.oc+' '+r.no+' '+r.fa).toLowerCase().includes(q)):all.slice();
  L=L.slice().sort(st.so==='m'?(a,b)=>Math.abs(b.m)-Math.abs(a.m):st.so==='o'?(a,b)=>(a.ot<b.ot?-1:a.ot>b.ot?1:0)||(a.p<b.p?-1:1):st.so==='u'?(a,b)=>(a.u<b.u?-1:a.u>b.u?1:0)||(a.p<b.p?-1:1):(a,b)=>(a.p<b.p?-1:a.p>b.p?1:Math.abs(b.m)-Math.abs(a.m)));return{all,L}}
@@ -2259,7 +2259,7 @@ function gxSheetsFull(C,tabExtra){const {rs,ps,T,by,pf,clN,sub}=C,X=window.XW,sh
  sh.push(X.table({name:'Evaluación móviles',title:'Evaluación de móviles',sub,freezeCols:2,cols:[{h:'#',t:'n',w:6},{h:'Económico',w:13},{h:'Descripción',w:34},{h:'Modelo',w:9,t:'c'},{h:'Región',w:18},{h:'Gasto',t:'$',w:14},{h:'Preventivo',t:'$',w:14},{h:'Correctivo',t:'$',w:14},{h:'% correctivo',t:'%',w:10},{h:'Días operó',t:'n',w:10},{h:'$ por día operado',t:'$',w:13},{h:'Días detenida',t:'n',w:10},{h:'Veces detenida',t:'n',w:10},{h:'Veces detenida (hist.)',t:'n',w:11},{h:'Falla principal',w:30},{h:'Veces falla',t:'n',w:9},{h:'Vs mediana del tipo',t:'d',w:11},{h:'Detenida hoy',t:'c',w:10},{h:'Puntaje',t:'n',w:9},{h:'Nivel',t:'c',w:10},{h:'Señales',w:60}],rows:E1.L.map(o=>[o.rank,o.u,o.t,o.mo,o.z,o.m,o.P,o.C,o.pcc,o.dop,o.cdo,o.dias,o.ev,o.hist,o.fall,o.falln,o.vm,o.hoy?'Sí':'',o.sc,o.niv,o.sg.join('; ')])}));
  const uset=new Set(us.map(o=>o.k)),noG=FL.filter(f=>{const u=String(f.e).trim().toUpperCase(),i=UI.get(u);return(!S.gz||(i&&i.z===S.gz))&&(!S.gt2||(i&&i.t===S.gt2))&&!uset.has(u)});
  sh.push(X.table({name:'Sin gasto',title:'Unidades del inventario sin gasto en el periodo',sub,cols:[{h:'Económico',w:14},{h:'Descripción',w:34},{h:'Tipo',w:34},{h:'Modelo',w:9,t:'c'},{h:'Región',w:20},{h:'Estatus',w:16}],rows:noG.map(f=>{const u=String(f.e).trim().toUpperCase(),i=UI.get(u)||{};return[f.e,f.c||'',i.t||'',i.mo||f.mo||'',i.z||f.r||'',f.s||'']})}));
- sh.push(detalle(rs,sub,tabExtra));try{const LL=sel(GXL());if(LL.length)sh.push(gxLnSheet(LL,sub,'Líneas con OT'))}catch(e){console.warn(e)}
+ sh.push(detalle(rs,sub,tabExtra));
  const G=(title,sheet,type,ser,o)=>Object.assign({title,sheet,type,cat:0,ser,pos:null},o||{});
  const grid=[G('Gasto mensual: preventivo, correctivo y sin OT','Mensual','col',[1,2,3],{stack:1,colors:['2E9E6B','D64545','8895B3'],labels:0}),
   G('Gasto total por mes','Mensual','line',[4],{labels:1,colors:['1F4FA8']}),
@@ -2272,12 +2272,12 @@ function gxSheetsFull(C,tabExtra){const {rs,ps,T,by,pf,clN,sub}=C,X=window.XW,sh
  grid.forEach((g,i)=>g.pos={c:(i%2)*11,r:3+Math.floor(i/2)*21,w:11,h:20});
  sh.splice(1,0,X.chartsSheet({title:'Gráficas ejecutivas · Gastos de mantenimiento',sub,charts:grid}));
  return sh}
-function detalle(rs,sub,lim){const X=window.XW,L=rs.slice().sort((a,b)=>Math.abs(b.m)-Math.abs(a.m)).slice(0,lim||100000);
+function detalle(rs,sub,lim){try{const LL=sel(GXL());if(LL.length){const ms=lnMiss();return gxLnSheet(LL,sub+(ms.length?' · Sin líneas cargadas en: '+ms.map(pl).join(', ')+' (recarga esos Excel)':''),'Detalle de movimientos')}}catch(e){console.warn(e)}const X=window.XW,L=rs.slice().sort((a,b)=>Math.abs(b.m)-Math.abs(a.m)).slice(0,lim||100000);
  return X.table({name:'Detalle de movimientos',title:'Detalle de movimientos',sub:sub+' · '+(L.length<rs.length?'Se muestran los '+L.length.toLocaleString('es-MX')+' de mayor monto de '+rs.length.toLocaleString('es-MX')+'.':rs.length.toLocaleString('es-MX')+' movimientos.'),freezeCols:2,cols:[{h:'Mes',w:11,t:'c'},{h:'Unidad',w:13},{h:'Tipo',w:34},{h:'Modelo',w:9,t:'c'},{h:'Región',w:18},{h:'Cuenta',w:38},{h:'Sistema',w:22},{h:'Proveedor',w:36},{h:'Clase',w:12,t:'c'},{h:'Entidad / nodo',w:24},{h:'Subtipo',w:18},{h:'Monto',t:'$',w:14},{h:'Líneas',t:'n',w:8},{h:'Sin unidad',t:'c',w:10},{h:'PXGL',t:'c',w:8}],rows:L.map(r=>[r.p,r.mat?'':r.u,r.mat?'':r.t,r.mat?'':r.mo,r.z,r.c,r.sis||sisOf(r.c),r.pv,CLS[r.k][0],r.no||'',r.sb||'',r.m,r.n,r.mat?'Sí':'',r.gl?'Sí':''])})}
 window.gxXlsx=function(){try{const C=gxCtx();window.XW.save(gxSheetsFull(C),'Gastos_Mtto_Logistica_'+S.gd+'_a_'+S.gh+'.xlsx')}catch(e){alert('No se pudo generar el Excel: '+e.message);console.error(e)}};
 window.gxExtraSheets=function(){const C=gxCtx(),X=window.XW,mv=C.rs.filter(r=>!r.mat),us=agg(mv,r=>r.u).sort((a,b)=>b.m-a.m),sh=[];
  sh.push(X.table({name:'Unidades del filtro',title:'Unidades con gasto en el filtro actual',sub:C.sub,freezeCols:1,cols:[{h:'Económico',w:13},{h:'Tipo',w:34},{h:'Modelo',w:9,t:'c'},{h:'Región',w:18},{h:'Gasto',t:'$',w:14},{h:'Preventivo',t:'$',w:14},{h:'Correctivo',t:'$',w:14},{h:'Sin OT',t:'$',w:12},{h:'% correctivo',t:'%',w:10},{h:'Movimientos',t:'n',w:11}],rows:us.map(o=>{const i=UI.get(o.k)||{};return[o.k,i.t||'',i.mo||'',i.z||'',o.m,o.P,o.C,o.S,pct(o.C,o.m),o.n]})}));
- sh.push(detalle(C.rs,C.sub,100000));try{const LL=sel(GXL());if(LL.length)sh.push(gxLnSheet(LL,C.sub,'Líneas con OT'))}catch(e){console.warn(e)}return sh};
+ sh.push(detalle(C.rs,C.sub,100000));return sh};
 const LG=()=>{try{return LOGO}catch(_){const i=document.querySelector('img[src^="data:image"]');return i?i.src:''}};
 window.gxDeck=function(){try{const rs=sel(GXR),T=tot(rs),ps=per(),by=new Map(agg(rs,r=>r.p).map(o=>[o.k,o])),zs=zOrder(agg(rs,r=>r.z),o=>o.k).filter(o=>realZ(o.k)),cs=agg(rs,r=>r.c).sort((a,b)=>b.m-a.m),ts=agg(rs.filter(r=>!r.mat),r=>r.t).sort((a,b)=>b.m-a.m);
  const ft=()=>`<div class="ft"><img src="${LG()}" alt=""><span>Dirección General de Operaciones y Logística · Mantenimiento de Activos</span></div>`,mk=(tag,h,sb,b)=>`<section class="sl"><span class="tag">${tag}</span><h2>${h}</h2><p class="sub">${sb||''}</p>${b}${ft()}</section>`;
